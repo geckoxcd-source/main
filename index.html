@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Private Archive</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@1,400;1,500;1,700&family=Inter:wght@100;200;300;400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { 
+            --bg: #fdfdfc; --text: #1a1a1a; --card-bg: #f4f4f2; --footer-bg: #f8f8f6;
+            --chat-left: #f2f2ef; --chat-right: #1a1a1a; --gold: #c5a35d;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0a0a0a; --text: #fdfdfc; --card-bg: #111111; --footer-bg: #0d0d0d;
+            --chat-left: #1a1a1a; --chat-right: #fdfdfc; --gold: #d4af37;
+        }
+
+        html, body {
+            height: 100%; margin: 0; background-color: var(--bg); color: var(--text);
+            scroll-snap-type: y mandatory; scroll-behavior: smooth;
+            overflow: hidden; -webkit-font-smoothing: antialiased;
+            transition: background-color 1.5s ease;
+        }
+
+        body { font-family: 'Inter', sans-serif; cursor: none; }
+        .font-serif { font-family: 'Bodoni Moda', serif; }
+
+        section {
+            height: 100vh; width: 100%; scroll-snap-align: start;
+            scroll-snap-stop: always; position: relative;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 0 10%;
+        }
+
+        /* --- LUXURY PIN GATE --- */
+        #gatekeeper { transition: 2s cubic-bezier(0.19, 1, 0.22, 1); visibility: visible; }
+        .pin-field {
+            background: transparent; border-bottom: 0.5px solid var(--text);
+            width: 220px; text-align: center; font-weight: 200; font-size: 1.8rem;
+            letter-spacing: 0.6em; outline: none; padding: 12px 0; opacity: 0.3;
+            transition: 0.6s cubic-bezier(0.19, 1, 0.22, 1); -webkit-text-security: disc;
+        }
+        .pin-field:focus { opacity: 1; border-color: var(--gold); width: 280px; }
+
+        /* --- ANIMATED ELEMENTS --- */
+        .section-tag {
+            font-size: 8px; letter-spacing: 1em; text-transform: uppercase; opacity: 0.3;
+            display: flex; align-items: center; gap: 20px; margin-bottom: 3rem;
+        }
+        .section-tag::after { content: ""; width: 30px; height: 0.5px; background: var(--text); opacity: 0.3; }
+
+        .reveal-element { opacity: 0; transform: translateY(60px); transition: all 2.2s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal-element.active { opacity: 1; transform: translateY(0); }
+
+        /* --- CHAT MOCKUP --- */
+        .chat-container { width: 100%; max-width: 350px; display: flex; flex-direction: column; gap: 24px; }
+        .bubble { padding: 18px 24px; border-radius: 25px; font-size: 12px; max-width: 85%; font-weight: 300; line-height: 1.6; }
+        .bubble.left { align-self: flex-start; background: var(--chat-left); color: var(--text); border-bottom-left-radius: 2px; }
+        .bubble.right { align-self: flex-end; background: var(--chat-right); color: var(--bg); border-bottom-right-radius: 2px; }
+
+        /* --- THE BENTO GALLERY (6 PHOTOS) --- */
+        .bento-grid { 
+            display: grid; 
+            grid-template-columns: repeat(12, 1fr); 
+            grid-template-rows: repeat(3, 28vh); 
+            gap: 1.2rem; width: 100%; max-width: 1200px; 
+        }
+        .photo-frame { position: relative; overflow: hidden; background: var(--card-bg); border-radius: 2px; }
+        .photo-frame img { width: 100%; height: 100%; object-fit: cover; transition: 4s cubic-bezier(0.19, 1, 0.22, 1); opacity: 0.9; }
+        .photo-frame:hover img { transform: scale(1.1); opacity: 0.4; filter: blur(8px); }
+        
+        .overlay { 
+            position: absolute; inset: 0; background: transparent; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            opacity: 0; transition: 1s cubic-bezier(0.19, 1, 0.22, 1); padding: 2rem; text-align: center;
+            transform: translateY(20px);
+        }
+        .photo-frame:hover .overlay { opacity: 1; transform: translateY(0); }
+        .overlay h3 { font-family: 'Bodoni Moda', serif; font-style: italic; font-size: 1.4rem; margin-bottom: 0.5rem; letter-spacing: 0.05em; }
+        .overlay p { font-size: 10px; letter-spacing: 0.1em; opacity: 0.8; font-weight: 300; line-height: 1.8; }
+
+        /* --- CURSOR --- */
+        #cursor { width: 4px; height: 4px; background: var(--text); border-radius: 50%; position: fixed; pointer-events: none; z-index: 10000; }
+        #cursor-border { width: 40px; height: 40px; border: 0.5px solid var(--text); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transition: 0.25s cubic-bezier(0.19, 1, 0.22, 1); opacity: 0.2; }
+        
+        .theme-btn { position: fixed; bottom: 40px; right: 40px; z-index: 100; font-size: 7px; letter-spacing: 0.5em; text-transform: uppercase; border: 0.5px solid var(--text); padding: 12px 25px; border-radius: 50px; opacity: 0.3; transition: 0.8s; }
+        .theme-btn:hover { opacity: 1; background: var(--text); color: var(--bg); }
+
+        ::-webkit-scrollbar { display: none; }
+        .shake { animation: shake 0.5s ease; }
+        @keyframes shake { 0%, 100% {transform: translateX(0)} 20% {transform: translateX(-10px)} 40% {transform: translateX(10px)} 60% {transform: translateX(-10px)} 80% {transform: translateX(10px)} }
+    </style>
+</head>
+<body data-theme="light">
+
+    <div id="cursor"></div>
+    <div id="cursor-border"></div>
+
+    <div id="gatekeeper" class="fixed inset-0 z-[9999] bg-[var(--bg)] flex flex-col items-center justify-center">
+        <div class="flex flex-col items-center">
+            <span class="text-[8px] tracking-[1.5em] uppercase opacity-30 mb-16 block italic">The Vault of Memories</span>
+            <h2 class="font-serif italic text-4xl mb-12 opacity-80">Security Code</h2>
+            <input type="tel" id="pin" maxlength="6" placeholder="000000" class="pin-field" autocomplete="off">
+            <button onclick="unlock()" class="mt-16 text-[9px] tracking-[0.6em] uppercase border-[0.5px] border-current px-16 py-4 rounded-full hover:bg-[var(--text)] hover:text-[var(--bg)] transition-all duration-700">
+                Verify Identity
+            </button>
+            <p id="err" class="text-[9px] text-red-400 mt-8 opacity-0 uppercase tracking-widest transition-opacity duration-500">Access Denied</p>
+        </div>
+    </div>
+
+    <div id="content" class="hidden opacity-0">
+        <button class="theme-btn" onclick="toggleTheme()">Atmosphere</button>
+
+        <section>
+            <div class="text-center reveal-element">
+                <span class="section-tag">01 / Preface</span>
+                <h1 class="text-7xl md:text-[140px] font-serif italic leading-none tracking-tighter uppercase opacity-90">Pour Elle.</h1>
+                <p class="mt-12 text-[9px] tracking-[1.5em] uppercase opacity-30 italic">An intimate collection of time.</p>
+            </div>
+        </section>
+
+        <section>
+            <div class="max-w-xl text-center reveal-element">
+                <span class="section-tag">02 / Sentiment</span>
+                <h2 class="font-serif italic text-4xl mb-12">"Sederhana, namun penuh."</h2>
+                <p class="text-[13px] font-light leading-[3] opacity-60 italic text-justify px-4">
+                    Museum kecil ini aku dedikasikan untuk merayakan hal-hal yang mungkin sering terabaikan. Aku sengaja mengabadikan setiap sudutmu yang paling jujur, tanpa pose yang direncanakan. <br><br> 
+                    Karena bagiku, kemewahan yang paling nyata bukan tentang apa yang kita miliki, tapi tentang bagaimana kamu tetap menjadi dirimu sendiri saat dunia sedang sibuk bersolek. Terima kasih sudah mengizinkanku mengagumimu sejauh ini.
+                </p>
+            </div>
+        </section>
+
+        <section>
+            <div class="reveal-element w-full flex flex-col items-center">
+                <span class="section-tag">03 / The Genesis</span>
+                <h2 class="font-serif italic text-3xl mb-16 opacity-80">Dimana segalanya bermula.</h2>
+                <div class="chat-container">
+                    <div class="bubble left">"Dinda?"</div>
+                    <div class="bubble right">"Iyaa"</div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="w-full max-w-4xl reveal-element text-center">
+                <span class="section-tag">04 / Coordinate</span>
+                <h2 class="font-serif italic text-3xl mb-12 opacity-80">First <Meta>    </Meta>.</h2>
+                <div class="w-full h-[400px] border-[0.5px] border-black/5 shadow-2xl rounded-sm overflow-hidden mb-8 grayscale hover:grayscale-0 transition-all duration-1000">
+                    <iframe src="https://www.google.com/maps/embed?pb=..." width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+                <p class="text-[9px] tracking-[0.8em] uppercase opacity-30 italic">The very point where my universe shifted.</p>
+            </div>
+        </section>
+
+        <section class="h-auto py-32">
+            <div class="text-center reveal-element mb-20">
+                <span class="section-tag">05 / The Archive</span>
+                <h2 class="font-serif italic text-3xl">Fragments of Perfection.</h2>
+            </div>
+            
+            <div class="bento-grid px-4">
+                <div class="col-span-8 row-span-1 photo-frame reveal-element">
+                    <img src="URL_1" alt="">
+                    <div class="overlay"><h3>Observed</h3><p>Caramu memandang dunia selalu punya tenang yang berbeda.</p></div>
+                </div>
+                <div class="col-span-4 row-span-1 photo-frame reveal-element">
+                    <img src="URL_2" alt="">
+                    <div class="overlay"><h3>Luminescence</h3><p>Golden hour tak pernah seindah saat menyentuh wajahmu.</p></div>
+                </div>
+                <div class="col-span-4 row-span-1 photo-frame reveal-element">
+                    <img src="URL_3" alt="">
+                    <div class="overlay"><h3>Unspoken</h3><p>Momen-momen diam yang justru paling banyak bicara.</p></div>
+                </div>
+                <div class="col-span-4 row-span-1 photo-frame reveal-element">
+                    <img src="URL_4" alt="">
+                    <div class="overlay"><h3>Joy</h3><p>Tawa yang selalu berhasil meredam bisingnya duniaku.</p></div>
+                </div>
+                <div class="col-span-4 row-span-1 photo-frame reveal-element">
+                    <img src="URL_5" alt="">
+                    <div class="overlay"><h3>Candid</h3><p>Keindahan yang tak pernah butuh validasi kamera.</p></div>
+                </div>
+                <div class="col-span-12 row-span-1 photo-frame reveal-element">
+                    <img src="URL_6" alt="">
+                    <div class="overlay"><h3>Eternity</h3><p>Satu bingkai yang ingin aku simpan selamanya dalam ingatan.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="text-center reveal-element">
+                <span class="section-tag">06 / Temporal</span>
+                <p class="text-[9px] tracking-[1em] uppercase opacity-30 mb-16 italic">Counting every grace.</p>
+                <div class="flex flex-wrap justify-center gap-12 md:gap-24">
+                    <div class="text-center"><div id="d" class="text-7xl md:text-[120px] font-serif italic tracking-tighter text-[var(--gold)]">00</div><p class="text-[8px] tracking-[0.5em] uppercase opacity-30 mt-4">Days</p></div>
+                    <div class="text-center"><div id="h" class="text-7xl md:text-[120px] font-serif italic tracking-tighter opacity-60">00</div><p class="text-[8px] tracking-[0.5em] uppercase opacity-30 mt-4">Hours</p></div>
+                    <div class="text-center"><div id="m" class="text-7xl md:text-[120px] font-serif italic tracking-tighter opacity-30">00</div><p class="text-[8px] tracking-[0.5em] uppercase opacity-30 mt-4">Minutes</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section style="background-color: var(--footer-bg);">
+            <div class="text-center reveal-element">
+                <h4 class="font-serif text-6xl md:text-9xl italic mb-12 opacity-80 leading-tight">Adieu.</h4>
+                <div class="w-[0.5px] h-24 bg-[var(--text)] mx-auto opacity-10 mt-10"></div>
+                <p class="mt-16 text-[8px] tracking-[2.5em] opacity-30 uppercase">— Nama Kamu —</p>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // FORCED PIN RESET ON LOAD
+        window.onload = () => {
+            document.getElementById('pin').value = "";
+            document.getElementById('gatekeeper').style.display = "flex";
+        };
+
+        function unlock() {
+            const val = document.getElementById('pin').value;
+            if(val === "270925") {
+                const g = document.getElementById('gatekeeper');
+                const c = document.getElementById('content');
+                g.style.opacity = "0";
+                g.style.transform = "scale(1.05) blur(40px)";
+                setTimeout(() => {
+                    g.style.display = "none";
+                    c.classList.remove('hidden');
+                    document.body.style.overflowY = "scroll";
+                    setTimeout(() => { c.style.opacity = "1"; initAOS(); }, 100);
+                }, 1800);
+            } else {
+                document.getElementById('gatekeeper').classList.add('shake');
+                document.getElementById('err').style.opacity = "1";
+                setTimeout(() => {
+                    document.getElementById('gatekeeper').classList.remove('shake');
+                    document.getElementById('err').style.opacity = "0";
+                    document.getElementById('pin').value = "";
+                }, 1000);
+            }
+        }
+
+        // TIMER
+        const start = new Date("2025-09-27T20:00:00");
+        setInterval(() => {
+            const diff = new Date() - start;
+            if(diff < 0) return;
+            document.getElementById('d').innerText = Math.floor(diff/86400000).toString().padStart(2,'0');
+            document.getElementById('h').innerText = Math.floor((diff/3600000)%24).toString().padStart(2,'0');
+            document.getElementById('m').innerText = Math.floor((diff/60000)%60).toString().padStart(2,'0');
+        }, 1000);
+
+        // INTERSECTION OBSERVER
+        const obs = new IntersectionObserver((es) => {
+            es.forEach(e => { if(e.isIntersecting) e.target.classList.add('active'); });
+        }, { threshold: 0.1 });
+        function initAOS() { document.querySelectorAll('.reveal-element').forEach(el => obs.observe(el)); }
+
+        // CURSOR MOTION
+        const dot = document.getElementById('cursor');
+        const bdr = document.getElementById('cursor-border');
+        document.addEventListener('mousemove', (e) => {
+            dot.style.left = e.clientX + 'px'; dot.style.top = e.clientY + 'px';
+            setTimeout(() => { 
+                bdr.style.left = (e.clientX-20) + 'px'; 
+                bdr.style.top = (e.clientY-20) + 'px'; 
+            }, 80);
+        });
+
+        function toggleTheme() {
+            const b = document.body;
+            b.setAttribute('data-theme', b.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+        }
+
+        document.querySelectorAll('.photo-frame, button, input').forEach(el => {
+            el.onmouseenter = () => bdr.style.transform = "scale(1.8)";
+            el.onmouseleave = () => bdr.style.transform = "scale(1)";
+        });
+    </script>
+</body>
+</html>
